@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f5f7ff">
+    <meta name="description" content="An independent BISE Faisalabad examination result lookup interface.">
+    <title>Result Portal | BISE Faisalabad</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script>
+        (() => {
+            try {
+                const saved = localStorage.getItem("result-portal-theme");
+                const preferred = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+                document.documentElement.dataset.theme = saved || preferred;
+            } catch (_) {
+                document.documentElement.dataset.theme = "light";
+            }
+        })();
+    </script>
+</head>
+<body>
+    <div class="page-shell">
+        <header class="navbar">
+            <a class="brand" href="/" aria-label="Result Portal home">
+                <span class="brand-mark">R<span>.</span></span>
+                <span class="brand-copy">
+                    <strong>Result Portal</strong>
+                    <small>BISE Faisalabad</small>
+                </span>
+            </a>
+
+            <div class="nav-actions">
+                <div class="connection-pill">
+                    <span class="status-dot"></span>
+                    <span>Board lookup</span>
+                </div>
+                <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme" title="Toggle theme">
+                    <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>
+                    <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 15.5A8.5 8.5 0 0 1 8.5 3.6 8.5 8.5 0 1 0 20.4 15.5Z"></path></svg>
+                </button>
+            </div>
+        </header>
+
+        <main>
+            <section class="hero">
+                <div class="hero-copy">
+                    <span class="eyebrow"><span class="eyebrow-line"></span> EXAMINATION RESULTS</span>
+                    <h1>Your effort deserves<br><span>to be celebrated.</span></h1>
+                    <p>Access your examination marksheet with a clear summary, subject-wise breakdown and useful performance insights.</p>
+                    <div class="hero-note"><span class="note-icon">✓</span> Quick lookup <span class="note-divider">·</span> Clear marksheet <span class="note-divider">·</span> Print ready</div>
+                </div>
+                <div class="hero-art" aria-hidden="true">
+                    <div class="art-glow"></div>
+                    <div class="art-card art-card-back"></div>
+                    <div class="art-card art-card-front">
+                        <div class="art-top"><span class="art-mini-mark">R.</span><span class="art-chip">RESULT</span></div>
+                        <div class="art-lines"><i></i><i></i><i></i></div>
+                        <div class="art-score"><strong> A+ </strong><span>Keep moving forward</span></div>
+                        <div class="art-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                    </div>
+                    <span class="art-spark spark-one">✦</span><span class="art-spark spark-two">✧</span>
+                </div>
+            </section>
+
+            <section class="search-card" id="check-result">
+                <div class="section-kicker">START HERE</div>
+                <div class="card-heading">
+                    <div>
+                        <h2>Find your result</h2>
+                        <p>Enter the details exactly as shown on your roll number slip.</p>
+                    </div>
+                    <div class="search-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
+                    </div>
+                </div>
+
+                <form id="resultForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="exam">Examination session</label>
+                            <div class="select-wrap">
+                                <select id="exam" required>
+                                    <option value="">Loading examination sessions...</option>
+                                </select>
+                                <span class="field-chevron">⌄</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="roll">Roll number</label>
+                            <input type="text" id="roll" placeholder="e.g. 123456" maxlength="6" inputmode="numeric" pattern="[0-9]{6}" autocomplete="off" required>
+                            <small class="field-hint">Enter your 6-digit examination roll number.</small>
+                        </div>
+                    </div>
+                    <button type="submit" id="searchButton" class="primary-button">
+                        <span id="buttonText">Search result</span>
+                        <span class="button-arrow" aria-hidden="true">↗</span>
+                    </button>
+                </form>
+                <div class="privacy-note"><span>ⓘ</span> Your details are used to retrieve the requested result.</div>
+            </section>
+
+            <section id="message" class="message hidden" role="status" aria-live="polite"></section>
+
+            <section id="resultSection" class="result-section hidden">
+                <div class="result-heading">
+                    <div>
+                        <span class="eyebrow">RESULT DETAILS</span>
+                        <h2>Your examination marksheet</h2>
+                        <p class="result-subtitle">A structured view of the result returned by the board website.</p>
+                    </div>
+                    <button id="printButton" class="secondary-button" type="button">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"></path><path d="M7 14h10v7H7z"></path></svg>
+                        Print marksheet
+                    </button>
+                </div>
+
+                <div id="studentInfo" class="student-card"></div>
+
+                <div class="summary-grid" id="summaryGrid">
+                    <article class="summary-card summary-primary">
+                        <div class="summary-label">Overall percentage</div>
+                        <div class="summary-value" id="percentageValue">—</div>
+                        <div class="summary-foot" id="percentageNote">Based on available marks</div>
+                        <div class="summary-decoration">%</div>
+                    </article>
+                    <article class="summary-card">
+                        <div class="summary-icon marks-icon">Σ</div>
+                        <div class="summary-label">Obtained marks</div>
+                        <div class="summary-value" id="obtainedValue">—</div>
+                        <div class="summary-foot">Sum of reported subject totals</div>
+                    </article>
+                    <article class="summary-card">
+                        <div class="summary-icon total-icon">▤</div>
+                        <div class="summary-label">Maximum marks</div>
+                        <div class="summary-value" id="maximumValue">—</div>
+                        <div class="summary-foot">Sum of subject maximum marks</div>
+                    </article>
+                    <article class="summary-card">
+                        <div class="summary-icon subject-icon">▦</div>
+                        <div class="summary-label">Subjects listed</div>
+                        <div class="summary-value" id="subjectValue">—</div>
+                        <div class="summary-foot">Subjects in the returned marksheet</div>
+                    </article>
+                </div>
+
+                <div class="insights-grid">
+                    <article class="insight-card">
+                        <div class="insight-heading"><span class="insight-icon">↗</span><span>Highest-scoring subject</span></div>
+                        <strong id="highestSubject">—</strong>
+                        <small id="highestMarks">Based on reported subject totals</small>
+                    </article>
+                    <article class="insight-card">
+                        <div class="insight-heading"><span class="insight-icon insight-icon-muted">↘</span><span>Lowest-scoring subject</span></div>
+                        <strong id="lowestSubject">—</strong>
+                        <small id="lowestMarks">Based on reported subject totals</small>
+                    </article>
+                </div>
+
+                <article class="marks-card">
+                    <div class="marks-heading">
+                        <div>
+                            <span class="section-kicker">MARKS BREAKDOWN</span>
+                            <h3>Subject-wise performance</h3>
+                        </div>
+                        <span id="subjectCount" class="subject-count"></span>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>#</th><th>Subject</th><th>Maximum</th><th>Part I</th><th>Part II</th><th>Total</th><th>Performance</th>
+                                </tr>
+                            </thead>
+                            <tbody id="marksBody"></tbody>
+                        </table>
+                    </div>
+                    <p class="table-note">Performance bars are calculated only when the subject's maximum marks and total are numeric.</p>
+                </article>
+
+                <div class="result-disclaimer">
+                    <strong>Important:</strong> This is an independent result presentation interface, not the official BISE Faisalabad website. Result information is retrieved from the board website. Verify important details with the official board record.
+                </div>
+            </section>
+        </main>
+
+        <footer class="site-footer">
+            <div class="footer-main">
+                <div class="footer-brand">
+                    <span class="brand-mark footer-mark">R<span>.</span></span>
+                    <div><strong>Result Portal</strong><small>Independent result lookup interface</small></div>
+                </div>
+                <div class="footer-about">A cleaner way to view examination information. Built as an independent project to make result details easier to read.</div>
+                <div class="footer-connect">
+                    <strong>Connect with the developer</strong>
+                    <div class="social-links">
+                        <!-- Replace the # placeholders with your own profile/contact URLs. -->
+                        <a href="#" class="social-link" aria-label="WhatsApp" title="WhatsApp" data-contact="whatsapp"><span>WA</span> WhatsApp</a>
+                        <a href="#" class="social-link" aria-label="Email" title="Email" data-contact="email"><span>@</span> Email</a>
+                        <a href="#" class="social-link" aria-label="LinkedIn" title="LinkedIn" data-contact="linkedin"><span>in</span> LinkedIn</a>
+                        <a href="#" class="social-link" aria-label="GitHub" title="GitHub" data-contact="github"><span>GH</span> GitHub</a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom"><span>© <span id="currentYear"></span> Result Portal</span><span>Not affiliated with or endorsed by BISE Faisalabad.</span></div>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
